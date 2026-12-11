@@ -9,8 +9,9 @@
  * (mavzu + sarlavha) allaqachon bo'lsa — qayta yaratilmaydi, faqat yetishmagani qo'shiladi.
  *
  * Ishga tushirish:
- *   TEACHER_EMAIL=ustoz@misol.uz npm run seed:huquq-11
- *   (kursni darhol nashr qilish uchun: PUBLISH=1 qo'shing)
+ *   npm run seed:huquq-11
+ *   (kurs egasi standart holatda — DEFAULT_TEACHER_EMAIL; boshqa ustoz uchun
+ *    TEACHER_EMAIL=... bering; kursni darhol nashr qilish uchun: PUBLISH=1 qo'shing)
  * Muhit: DATABASE_URL (.env orqali).
  */
 
@@ -33,6 +34,9 @@ const COURSE_DESCRIPTION =
   'Har bir mavzu darslik sahifalariga bog‘langan test bilan mustahkamlanadi.';
 
 const PASSING_SCORE = 80;
+
+// Kurs muallifi — testlar to'plami shu ustoz nomidan chiqadi.
+const DEFAULT_TEACHER_EMAIL = 'anvarqurbonov1512@gmail.com';
 
 function validate(src: Source) {
   for (const t of src.topics) {
@@ -58,8 +62,7 @@ function topicTitle(t: SourceTopic) {
 async function main() {
   validate(data);
 
-  const email = process.env.TEACHER_EMAIL;
-  if (!email) throw new Error('TEACHER_EMAIL ko\'rsatilmagan (kurs egasi bo\'ladigan ustoz emaili)');
+  const email = (process.env.TEACHER_EMAIL || DEFAULT_TEACHER_EMAIL).trim().toLowerCase();
   const publish = process.env.PUBLISH === '1';
 
   const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
@@ -67,10 +70,12 @@ async function main() {
 
   try {
     const user = await prisma.user.findFirst({
-      where: { email },
+      where: { email: { equals: email, mode: 'insensitive' } },
       select: { role: true, profile: { select: { id: true } } },
     });
-    if (!user?.profile?.id) throw new Error(`Foydalanuvchi topilmadi: ${email}`);
+    if (!user?.profile?.id) {
+      throw new Error(`Foydalanuvchi topilmadi: ${email} — avval shu email bilan saytda ro'yxatdan o'ting`);
+    }
     if (user.role !== 'teacher' && user.role !== 'admin') {
       throw new Error(`${email} ustoz emas (rol: ${user.role})`);
     }
@@ -188,6 +193,7 @@ async function main() {
     }
 
     console.log('\n──────── XULOSA ────────');
+    console.log(`Ustoz          : ${email}`);
     console.log(`Kurs           : ${data.course.title} (${publish ? 'nashr qilingan' : 'qoralama'})`);
     console.log(`Yangi mavzular : ${topicsCreated}`);
     console.log(`Yangi testlar  : ${testsCreated}`);
