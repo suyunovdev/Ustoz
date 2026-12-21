@@ -1,9 +1,10 @@
 /**
- * "Davlat va huquq asoslari: 8-sinf" va "…: 9-sinf" kurslari — har dars/mavzuga bitta test.
+ * "Davlat va huquq asoslari: 8, 9 va 10-sinf" kurslari — har dars/mavzuga bitta test.
  *
- * Manba: prisma/data/huquq-{8,9}-sinf-testlar.json — «8–11-sinf Davlat va huquq asoslari
+ * Manba: prisma/data/huquq-{8,9,10}-sinf-testlar.json — «8–11-sinf Davlat va huquq asoslari
  * yagona test banki» (Excel) dan olingan; har savol — 4 variant, bitta to'g'ri javob,
- * darslik manbasi `explanation`ga yoziladi. 8-sinf: 23 mavzu, 784 savol; 9-sinf: 31 mavzu, 914 savol.
+ * darslik manbasi `explanation`ga yoziladi. 8-sinf: 23 mavzu, 784 savol; 9-sinf: 31 mavzu, 914 savol;
+ * 10-sinf: 30 mavzu, 863 savol.
  *
  * Idempotent: kurs (ustoz + sarlavha), mavzu (kurs + tartib raqami) va test
  * (mavzu + sarlavha) allaqachon bo'lsa — qayta yaratilmaydi, faqat yetishmagani qo'shiladi.
@@ -11,6 +12,7 @@
  * Ishga tushirish:
  *   GRADE=8 npm run seed:huquq-sinf
  *   GRADE=9 npm run seed:huquq-sinf
+ *   GRADE=10 npm run seed:huquq-sinf
  *   (kurs egasi standart holatda — DEFAULT_TEACHER_EMAIL; boshqa ustoz uchun
  *    TEACHER_EMAIL=... bering; kursni darhol nashr qilish uchun: PUBLISH=1 qo'shing)
  * Muhit: DATABASE_URL (.env orqali).
@@ -35,6 +37,10 @@ const DESCRIPTIONS: Record<string, string> = {
     '9-sinf "Davlat va huquq asoslari" darsligi asosidagi kurs: Konstitutsiya, fuqarolik, inson huquq va ' +
     'erkinliklari, Oliy Majlis, Prezident, Vazirlar Mahkamasi, mahalliy hokimiyat va sud hokimiyati. ' +
     'Har bir mavzu darslik sahifalariga bog‘langan test bilan mustahkamlanadi.',
+  '10':
+    '10-sinf "Davlat va huquq asoslari" darsligi asosidagi kurs: inson huquqlari va ularni himoya qilish, ' +
+    'oila huquqi, fuqarolik huquqi asoslari, xalqaro huquq va BMT, O‘zbekiston fuqaroligi. ' +
+    'Har bir mavzu darslik sahifalariga bog‘langan test bilan mustahkamlanadi.',
 };
 
 const PASSING_SCORE = 80;
@@ -43,7 +49,7 @@ const PASSING_SCORE = 80;
 const DEFAULT_TEACHER_EMAIL = 'anvarqurbonov1512@gmail.com';
 
 function loadSource(grade: string): Source {
-  if (!DESCRIPTIONS[grade]) throw new Error(`GRADE 8 yoki 9 bo'lishi kerak (berildi: "${grade}")`);
+  if (!DESCRIPTIONS[grade]) throw new Error(`GRADE 8, 9 yoki 10 bo'lishi kerak (berildi: "${grade}")`);
   return JSON.parse(readFileSync(join(__dirname, 'data', `huquq-${grade}-sinf-testlar.json`), 'utf8'));
 }
 
@@ -118,7 +124,7 @@ async function main() {
           category: category.name,
           categoryId: category.id,
           subjectCategory: 'law_general',
-          targetAudience: 'middle_school',
+          targetAudience: data.course.gradeLevel >= 10 ? 'high_school' : 'middle_school',
           gradeLevel: data.course.gradeLevel,
           priceUsd: 0,
           priceUzs: BigInt(0),
