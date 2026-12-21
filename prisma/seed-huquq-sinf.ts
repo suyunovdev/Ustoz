@@ -43,6 +43,13 @@ const DESCRIPTIONS: Record<string, string> = {
     'Har bir mavzu darslik sahifalariga bog‘langan test bilan mustahkamlanadi.',
 };
 
+// Kurs muqovasi (11-sinf kursi kabi Unsplash rasmi; prod'da 21-dek qo'yilgan).
+const COVERS: Record<string, string> = {
+  '8': 'https://images.unsplash.com/photo-1436450412740-6b988f486c6b',
+  '9': 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85',
+  '10': 'https://images.unsplash.com/photo-1505664194779-8beaceb93744',
+};
+
 const PASSING_SCORE = 80;
 
 // Kurs muallifi — 11-sinf kursi bilan bir xil ustoz.
@@ -121,6 +128,7 @@ async function main() {
           teacherId,
           title: data.course.title,
           description: DESCRIPTIONS[grade],
+          coverImage: COVERS[grade],
           category: category.name,
           categoryId: category.id,
           subjectCategory: 'law_general',
