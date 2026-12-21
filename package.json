@@ -57,7 +57,8 @@
     "analyze": "ANALYZE=true next build",
     "db:seed": "tsx prisma/seed.ts",
     "seed:e2e": "tsx prisma/e2e-seed.ts",
-    "seed:huquq-11": "npx --yes tsx prisma/seed-huquq-11-sinf.ts"
+    "seed:huquq-11": "npx --yes tsx prisma/seed-huquq-11-sinf.ts",
+    "seed:huquq-sinf": "npx --yes tsx prisma/seed-huquq-sinf.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
